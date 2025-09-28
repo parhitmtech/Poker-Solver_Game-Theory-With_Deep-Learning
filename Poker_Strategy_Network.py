@@ -4,7 +4,7 @@ import torch.nn.functional as F
 from Game_data_structures import Action, Card, Deck, Player
 
 class PokerStrategyNetwork(nn.Module):
-    def __init__(self, hidden_size=512, num_players=2):
+    def __init__(self, hidden_size=512, num_players=2, enable_cfr=False):
         super().__init__()
 
         # Input dimensions 
@@ -52,6 +52,12 @@ class PokerStrategyNetwork(nn.Module):
         # Output heads
         self.action_head = nn.Linear(hidden_size // 2, 3) # [fold, call, raise]
         self.bet_size_head = nn.Linear(hidden_size // 2, 10) # 10 different bet sizes
+
+        # CFR-specific outputs
+        self.enable_cfr = enable_cfr
+        if (enable_cfr):
+            self.regret_head = nn.Linear(hidden_size // 2, 3) # For CFR regrets
+            self.cumulative_strategy_head = nn.Linear(hidden_size // 2, 3)
 
     def forward(self, game_state):
         # Process each input component\
